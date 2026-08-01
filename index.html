@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css='false' b:defaultwidgetversion='2' b:layoutsversion='3' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Live GALs - Live Stream! Streaming</title>
+    
+    <!-- ব্লগার স্কিন এরর ফিক্স -->
+    <b:skin><![CDATA[
+        /* Blogger Default Skin */
+    ]]></b:skin>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: #0b0e14;
+            color: #ffffff;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        /* মেইন কন্টেইনার */
+        .stream-container {
+            width: 100%;
+            max-width: 800px;
+            background: #141a24;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            border: 1px solid #222d3d;
+            transition: filter 0.3s ease;
+        }
+        
+        /* ব্যাকগ্রাউন্ড ব্লার করার ক্লাস */
+        .blur-active {
+            filter: blur(10px);
+            pointer-events: none;
+        }
+
+        /* ইভেন্ট হেডার */
+        .event-header {
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(180deg, #1c2635 0%, #141a24 100%);
+            border-bottom: 1px solid #222d3d;
+        }
+        .event-header h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .event-title {
+            color: #ff334b;
+        }
+
+        /* থাম্বনেইল ও প্লেয়ার এরিয়া */
+        .video-player-box {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* 16:9 Aspect Ratio */
+            background-color: #000;
+            background-image: url('https://tinyurl.com/29y399h5');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* লাইভ ব্লিংকিং লোগো */
+        .live-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(0, 0, 0, 0.75);
+            padding: 6px 12px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            font-weight: 800;
+            font-size: 12px;
+            letter-spacing: 1px;
+            z-index: 5;
+            border: 1px solid rgba(255, 51, 75, 0.3);
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            background-color: #ff334b;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: blink 1s infinite;
+        }
+
+        /* ফেক অনলাইন ভিউয়ার কাউন্টার */
+        .viewer-count {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.75);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #2ecc71;
+            z-index: 5;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        /* সেন্ট্রাল প্লে বাটন */
+        .play-btn-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 4;
+            background: rgba(0,0,0,0.2);
+            transition: background 0.3s;
+        }
+        .play-btn-overlay:hover {
+            background: rgba(0,0,0,0.45);
+        }
+        .play-icon {
+            width: 85px;
+            height: 85px;
+            background: #ff334b;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 35px rgba(255, 51, 75, 0.7);
+            transition: transform 0.2s;
+        }
+        .play-btn-overlay:hover .play-icon {
+            transform: scale(1.1);
+        }
+        .play-icon svg {
+            width: 38px;
+            height: 38px;
+            fill: #fff;
+            margin-left: 6px;
+        }
+
+        /* কমেন্ট সেকশন */
+        .comments-section {
+            padding: 20px;
+            background: #141a24;
+        }
+        .comments-header {
+            font-size: 15px;
+            font-weight: 700;
+            color: #8e9aa8;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #222d3d;
+            padding-bottom: 8px;
+        }
+        .comment-item {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #1c2635;
+            padding-bottom: 12px;
+        }
+        .comment-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .avatar-img {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            margin-right: 12px;
+            flex-shrink: 0;
+            object-fit: cover;
+            border: 1px solid #222d3d;
+        }
+        .comment-details {
+            flex-grow: 1;
+        }
+        .user-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #58a6ff;
+            margin-bottom: 3px;
+        }
+        .comment-text {
+            font-size: 13px;
+            color: #c9d1d9;
+            line-height: 1.4;
+        }
+        .comment-time {
+            font-size: 11px;
+            color: #8e9aa8;
+            margin-top: 5px;
+        }
+
+        /* 🔒 ২য় পেজ: স্মার্ট পপ-আপ বক্স */
+        .locker-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 7, 10, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+        .locker-box {
+            background: #1c2431;
+            max-width: 480px;
+            width: 100%;
+            border-radius: 16px;
+            padding: 35px 30px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            border: 2px solid #2ecc71;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        .locker-title {
+            font-size: 24px; 
+            font-weight: 800;
+            color: #ff334b;
+            margin-bottom: 18px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .locker-desc {
+            font-size: 16px;
+            color: #f0f4f8;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+        .badge-info {
+            font-size: 14px;
+            color: #e1e7ed;
+            background: #141a24;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #2ecc71;
+            text-align: left;
+            line-height: 1.5;
+        }
+        
+        /* 🟢 গ্রাফিক্স ও গলোসহ সবুজ বাটন */
+        .verify-btn {
+            display: block;
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 18px 25px;
+            font-size: 18px;
+            font-weight: 800;
+            border-radius: 35px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 20px rgba(46, 204, 113, 0.5);
+            transition: all 0.2s ease;
+            border: 2px solid #ffffff;
+            animation: pulseGreen 1.5s infinite;
+        }
+        .verify-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 30px rgba(46, 204, 113, 0.8);
+        }
+
+        /* অ্যানিমেশনসমূহ */
+        @keyframes blink {
+            0% { opacity: 0.2; }
+            50% { opacity: 1; }
+            100% { opacity: 0.2; }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes pulseGreen {
+            0% { transform: scale(1); box-shadow: 0 0 15px rgba(46, 204, 113, 0.4); }
+            50% { transform: scale(1.03); box-shadow: 0 0 30px rgba(46, 204, 113, 0.8); }
+            100% { transform: scale(1); box-shadow: 0 0 15px rgba(46, 204, 113, 0.4); }
+        }
+
+        /* মোবাইল স্ক্রিন অ্যাডজাস্টমেন্ট */
+        @media (max-width: 600px) {
+            .event-header h1 { font-size: 18px; }
+            .play-icon { width: 70px; height: 70px; }
+            .play-icon svg { width: 28px; height: 28px; }
+            .locker-box { padding: 25px 20px; }
+            .locker-title { font-size: 20px; }
+            .locker-desc { font-size: 14px; }
+            .verify-btn { font-size: 16px; padding: 15px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div style='display:none;'>
+        <b:section id='main-sports-section' maxwidgets='1' showaddelement='no'/>
+    </div>
+
+    <!-- মেইন কন্টেন্ট এরিয়া -->
+    <div class="stream-container" id="mainContainer">
+        
+        <!-- ইভেন্ট হেডার -->
+        <div class="event-header">
+            <h1><span class="event-title">LIVE:</span> GALs - Live Stream! STREAMING HD</h1>
+        </div>
+        
+        <!-- থাম্বনেইল এবং প্লেয়ার এরিয়া -->
+        <div class="video-player-box">
+            <div class="live-badge">
+                <div class="dot"></div>LIVE
+            </div>
+            
+            <div class="viewer-count">
+                👁️ <span id="liveViewers">3,745</span> WATCHING
+            </div>
+            
+            <div class="play-btn-overlay" id="playButton">
+                <div class="play-icon">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+            </div>
+        </div>
+        
+        <!-- কমেন্ট সেকশন -->
+        <div class="comments-section">
+            <div class="comments-header">Live Discussion (721 comments)</div>
+            
+            <!-- কমেন্ট ১ -->
+            <div class="comment-item">
+                <img class="avatar-img" src="https://tinyurl.com/29y399h5" alt="user"/>
+                <div class="comment-details">
+                    <div class="user-name">Jessica_NYC</div>
+                    <div class="comment-text">Thought it was a scam at first, but the $0 verification actually unlocked the stream! Perfectly working in HD!🔥</div>
+                    <div class="comment-time">Just now • Reply</div>
+                </div>
+            </div>
+            
+            <!-- কমেন্ট ২ -->
+            <div class="comment-item">
+                <img class="avatar-img" src="https://tinyurl.com/29y399h5" alt="user"/>
+                <div class="comment-details">
+                    <div class="user-name">Mike_Rangers99</div>
+                    <div class="comment-text">Wow, took less than a minute to verify my email. Smooth streaming without any lag. Thanks for the link, bro!</div>
+                    <div class="comment-time">1 minute ago • Reply</div>
+                </div>
+            </div>
+            
+            <!-- কমেন্ট ৩ -->
+            <div class="comment-item">
+                <img class="avatar-img" src="https://tinyurl.com/29y399h5" alt="user"/>
+                <div class="comment-details">
+                    <div class="user-name">Sarah_M_Boston</div>
+                    <div class="comment-text">Is this totally free?? EDIT: Yes, it just asks for a basic human verification with zero charges. Sound quality is amazing! 📺</div>
+                    <div class="comment-time">3 minutes ago • Reply</div>
+                </div>
+            </div>
+
+            <!-- কমেন্ট ৪ -->
+            <div class="comment-item">
+                <img class="avatar-img" src="https://tinyurl.com/29y399h5" alt="user"/>
+                <div class="comment-details">
+                    <div class="user-name">David_C_USA</div>
+                    <div class="comment-text">Finally a working link! Spent 20 minutes on Twitter finding a good stream. This one is flawless in 4K. 👍</div>
+                    <div class="comment-time">4 minutes ago • Reply</div>
+                </div>
+            </div>
+
+            <!-- কমেন্ট ৫ -->
+            <div class="comment-item">
+                <img class="avatar-img" src="https://tinyurl.com/29y399h5" alt="user"/>
+                <div class="comment-details">
+                    <div class="user-name">Chloe_Gamer</div>
+                    <div class="comment-text">Verified using my secondary card and it instantly connected to the main feed. Zero complaints. 🥳</div>
+                    <div class="comment-time">6 minutes ago • Reply</div>
+                </div>
+            </div>
+
+            <!-- কমেন্ট ৬ -->
+            <div class="comment-item">
+                <img class="avatar-img" src="https://tinyurl.com/29y399h5" alt="user"/>
+                <div class="comment-details">
+                    <div class="user-name">Chris_Texan</div>
+                    <div class="comment-text">Amazing quality. Glad I verified, worth that 30 seconds of check. No more sketchy ads popping up.</div>
+                    <div class="comment-time">8 minutes ago • Reply</div>
+                </div>
+            </div>
+
+            <!-- কমেন্ট ৭ -->
+            <div class="comment-item">
+                <img class="avatar-img" src="https://tinyurl.com/29y399h5" alt="user"/>
+                <div class="comment-details">
+                    <div class="user-name">Emily_Sweet</div>
+                    <div class="comment-text">My husband and I are watching together, fullscreen works perfectly on mobile too. Let's win this tonight! 🏆</div>
+                    <div class="comment-time">10 minutes ago • Reply</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔒 ২য় পেজ: পপ-আপ লকার বক্স -->
+    <div class="locker-overlay" id="lockerOverlay">
+        <div class="locker-box">
+            <div class="locker-title">🔒 Live Stream Encrypted </div>
+            <div class="locker-desc">
+                Due to broadcasting rights and anti-piracy regulations, this premium HD stream is locked for your region. To unlock full access instantly, please complete a quick 30-second Identity Verification below.
+            </div>
+            <div class="badge-info">
+                🛡️ <strong>Note:</strong> Verification is 100% FREE. No charges will apply. We only require a temporary $0.00 authorization to confirm you are a real human viewer.
+            </div>
+            <a href="https://ryzvxm.com/af?o=e72d256714f2f028363eec6b81bd1189:0489f7c5d3142ac9447710dd8ac08afd" class="verify-btn" target="_blank">Tap to Verify &amp; Unlock Now</a>
+        </div>
+    </div>
+
+    <!-- জাভাস্ক্রিপ্ট -->
+    <script type="text/javascript">
+        // প্লে বাটন ক্লিক
+        document.getElementById('playButton').addEventListener('click', function() {
+            document.getElementById('mainContainer').classList.add('blur-active');
+            document.getElementById('lockerOverlay').style.display = 'flex';
+        });
+
+        // ভিউয়ার কাউন্টার আপডেট (৩,৫০০ - ৩,৯০০)
+        setInterval(function() {
+            var currentViewers = Math.floor(Math.random() * (3900 - 3500 + 1)) + 3500;
+            document.getElementById('liveViewers').innerText = currentViewers.toLocaleString();
+        }, 3000);
+    </script>
+
+</body>
+</html>
+
+<!-- Histats.com  START  (aync)-->
+<script type="text/javascript">var _Hasync= _Hasync|| [];
+_Hasync.push(['Histats.start', '1,4508321,4,511,95,18,00000000']);
+_Hasync.push(['Histats.fasi', '1']);
+_Hasync.push(['Histats.track_hits', '']);
+(function() {
+var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async = true;
+hs.src = ('//s10.histats.com/js15_as.js');
+(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
+})();</script>
+<noscript><a href="/" target="_blank"><img  src="//sstatic1.histats.com/0.gif?4508321&101" alt="website statistics" border="0"></a></noscript>
+<!-- Histats.com  END  -->
